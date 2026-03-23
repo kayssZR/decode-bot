@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DECODE — Traducteur de Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#faf8f4; --bg2:#f3f0e8; --bg3:#ebe6d8;
+  --card:#ffffff; --border:#e2ddd0; --border2:#ccc6b4;
+  --ink:#1a1612; --ink2:#4a4540; --ink3:#7a7268;
+  --accent:#c0392b; --gold:#c9882a; --gold2:#a86d1a;
+  --blue:#1a4a7a; --green:#1e6641; --purple:#5b2d8e; --teal:#2c7873;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  opacity:0.6;}
+.app{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:0 24px 80px;}
+
+/* HEADER */
+header{padding:48px 0 32px;border-bottom:2px solid var(--ink);margin-bottom:36px;}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.logo{font-family:'Playfair Display',serif;font-size:64px;font-weight:900;line-height:1;color:var(--ink);letter-spacing:-2px;}
+.logo span{color:var(--accent);}
+.logo-tagline{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--ink3);text-transform:uppercase;margin-top:6px;}
+.credit-badge{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-top:8px;flex-shrink:0;}
+.credit-line{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--ink3);text-transform:uppercase;}
+.credit-names{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:2px;}
+.credit-name{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;}
+.credit-x{color:var(--accent);font-size:11px;font-weight:700;}
+.credit-year{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:1px;}
+.header-desc{font-size:14px;color:var(--ink3);font-style:italic;border-left:3px solid var(--accent);padding-left:14px;line-height:1.7;}
+
+/* DOMAIN PILLS */
+.domains{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px;}
+.domain-pill{display:inline-flex;align-items:center;gap:6px;border-radius:2px;padding:7px 12px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;border:1.5px solid;transition:all 0.15s;background:transparent;}
+.domain-pill:hover{transform:translateY(-1px);}
+.dp-all{border-color:var(--ink);color:var(--ink);}
+.dp-all.on{background:var(--ink);color:var(--bg);}
+.dp-politique{border-color:#c0392b;color:#c0392b;}
+.dp-politique.on{background:#c0392b;color:#fff;}
+.dp-droit{border-color:var(--blue);color:var(--blue);}
+.dp-droit.on{background:var(--blue);color:#fff;}
+.dp-histoire{border-color:var(--gold);color:var(--gold);}
+.dp-histoire.on{background:var(--gold);color:#fff;}
+.dp-culture{border-color:var(--green);color:var(--green);}
+.dp-culture.on{background:var(--green);color:#fff;}
+.dp-economie{border-color:var(--purple);color:var(--purple);}
+.dp-economie.on{background:var(--purple);color:#fff;}
+.dp-philosophie{border-color:var(--teal);color:var(--teal);}
+.dp-philosophie.on{background:var(--teal);color:#fff;}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-input{width:100%;background:var(--card);border:2px solid var(--border2);border-radius:4px;padding:18px 135px 18px 20px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;color:var(--ink);outline:none;transition:border-color 0.15s,box-shadow 0.15s;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.search-input:focus{border-color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,0.1);}
+.search-input::placeholder{color:var(--ink3);font-style:italic;}
+.search-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--bg);border:none;border-radius:3px;padding:10px 20px;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.search-btn:hover{background:var(--accent);}
+.search-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.search-hint{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);letter-spacing:1px;margin-bottom:28px;}
+.search-hint strong{color:var(--ink2);}
+
+/* SUGGESTIONS */
+.sugg-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--ink3);text-transform:uppercase;margin-bottom:10px;}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px;}
+.sugg-btn{background:var(--bg2);border:1px solid var(--border);border-radius:2px;padding:7px 13px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--ink2);cursor:pointer;transition:all 0.15s;}
+.sugg-btn:hover{background:var(--card);border-color:var(--ink);color:var(--ink);transform:translateY(-1px);}
+
+/* LOADING */
+.loading-wrap{text-align:center;padding:60px 20px;}
+.loading-spinner{width:40px;height:40px;border:2px solid var(--border2);border-top-color:var(--ink);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink3);}
+.loading-sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--ink3);margin-top:8px;}
+
+/* RESULT CARD */
+.result-card{background:var(--card);border:1px solid var(--border2);border-radius:4px;overflow:hidden;margin-bottom:28px;box-shadow:0 4px 20px rgba(0,0,0,0.06);animation:fadeUp 0.4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.rc-head{padding:28px 32px 20px;border-bottom:1px solid var(--border);}
+.rc-domain-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:2px;margin-bottom:12px;color:#fff;}
+.rc-term{font-family:'Playfair Display',serif;font-size:40px;font-weight:900;line-height:1.1;color:var(--ink);letter-spacing:-1px;margin-bottom:6px;}
+.rc-pronunciation{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);letter-spacing:1px;font-style:italic;margin-bottom:4px;}
+.rc-origin{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);letter-spacing:1px;}
+.rc-section{padding:22px 32px;border-bottom:1px solid var(--border);}
+.rc-section:last-child{border-bottom:none;}
+.section-label{display:flex;align-items:center;gap:10px;font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--ink3);margin-bottom:14px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.simple-def{font-size:18px;font-weight:600;color:var(--ink);line-height:1.6;border-left:4px solid var(--accent);padding-left:18px;}
+.explanation{font-size:14px;color:var(--ink2);line-height:1.85;}
+.explanation p{margin-bottom:10px;}
+.explanation p:last-child{margin-bottom:0;}
+.analogy-block{background:var(--bg2);border-radius:3px;padding:18px 20px;border-left:4px solid var(--gold);}
+.analogy-intro{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gold2);text-transform:uppercase;margin-bottom:10px;}
+.analogy-text{font-size:14px;color:var(--ink2);line-height:1.8;}
+.history-block{background:var(--bg2);border-radius:3px;padding:18px 20px;position:relative;overflow:hidden;}
+.history-block::before{content:'"';font-family:'Playfair Display',serif;font-size:120px;color:var(--border);line-height:1;position:absolute;top:-20px;left:10px;pointer-events:none;}
+.history-date{display:inline-block;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:2px;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:2px;margin-bottom:10px;}
+.history-text{font-size:14px;color:var(--ink2);line-height:1.85;position:relative;z-index:1;}
+.key-points{display:flex;flex-direction:column;gap:12px;}
+.key-point{display:flex;gap:14px;align-items:flex-start;}
+.kp-num{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--border2);line-height:1;flex-shrink:0;margin-top:-3px;}
+.kp-text{font-size:14px;color:var(--ink2);line-height:1.7;}
+.example-block{border:1.5px solid var(--border2);border-radius:3px;overflow:hidden;}
+.example-label{background:var(--bg2);padding:8px 16px;font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:3px;color:var(--ink3);text-transform:uppercase;border-bottom:1px solid var(--border);}
+.example-text{padding:16px 18px;font-size:14px;color:var(--ink2);line-height:1.8;font-style:italic;}
+.example-breakdown{padding:14px 18px;background:var(--bg);border-top:1px solid var(--border);font-size:13px;color:var(--ink3);line-height:1.7;}
+.quote-block{border-left:4px solid var(--ink3);padding-left:18px;}
+.quote-text{font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:var(--ink2);line-height:1.7;margin-bottom:8px;}
+.quote-author{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--ink3);text-transform:uppercase;}
+.asavoir-text{font-size:14px;color:var(--ink2);line-height:1.7;}
+
+/* ERROR */
+.error-block{background:#fff5f5;border:1px solid #fca5a5;border-radius:4px;padding:20px 24px;font-size:14px;color:#991b1b;line-height:1.7;}
+.error-block code{font-family:'DM Mono',monospace;font-size:11px;opacity:0.6;display:block;margin-top:8px;}
+
+/* HISTORY */
+.history-section{margin-top:40px;padding-top:28px;border-top:1px solid var(--border);}
+.history-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--ink3);text-transform:uppercase;margin-bottom:14px;}
+.history-items{display:flex;flex-wrap:wrap;gap:8px;}
+.history-chip{background:var(--bg2);border:1px solid var(--border);border-radius:2px;padding:6px 12px;font-size:12px;color:var(--ink2);cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:7px;}
+.history-chip:hover{background:var(--card);border-color:var(--ink);}
+.history-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-title{font-family:'Playfair Display',serif;font-size:28px;font-style:italic;color:var(--ink3);margin-bottom:10px;}
+.empty-sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--ink3);text-transform:uppercase;}
+
+@media(max-width:600px){
+  .logo{font-size:44px;}
+  .rc-term{font-size:28px;}
+  .rc-section,.rc-head{padding:18px 20px;}
+  .simple-def{font-size:15px;}
+  .header-top{flex-direction:column;gap:14px;}
+  .credit-badge{align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="logo">DE<span>CODE</span></div>
+        <div class="logo-tagline">Traducteur de concepts complexes</div>
+      </div>
+      <div class="credit-badge">
+        <div class="credit-line">Créé ensemble par</div>
+        <div class="credit-names">
+          <span class="credit-name">KAYSSAR ZOUARI</span>
+          <span class="credit-x">✕</span>
+          <span class="credit-name">CLAUDE AI</span>
+        </div>
+        <div class="credit-year">· 2026</div>
+      </div>
+    </div>
+    <div class="header-desc">
+      Entre un mot compliqué, un concept politique, juridique, historique ou culturel — et reçois une explication claire, un contexte historique et un exemple concret pour vraiment comprendre.
+    </div>
+  </header>
+
+  <div class="domains" id="domains">
+    <button class="domain-pill dp-all on" onclick="setDomain(this,'all')">🌐 Tous</button>
+    <button class="domain-pill dp-politique" onclick="setDomain(this,'politique')">⚖️ Politique</button>
+    <button class="domain-pill dp-droit" onclick="setDomain(this,'droit')">📜 Droit</button>
+    <button class="domain-pill dp-histoire" onclick="setDomain(this,'histoire')">🏛️ Histoire</button>
+    <button class="domain-pill dp-culture" onclick="setDomain(this,'culture')">🎭 Culture</button>
+    <button class="domain-pill dp-economie" onclick="setDomain(this,'economie')">📈 Économie</button>
+    <button class="domain-pill dp-philosophie" onclick="setDomain(this,'philosophie')">💭 Philosophie</button>
+  </div>
+
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" type="text"
+      placeholder="Ex : habeas corpus, keynésianisme, populisme, allégorie…"
+      onkeydown="if(event.key==='Enter')decode()"/>
+    <button class="search-btn" id="searchBtn" onclick="decode()">DÉCODER</button>
+  </div>
+  <div class="search-hint">Tape un mot ou concept — <strong>DECODE</strong> s'occupe du reste.</div>
+
+  <div class="sugg-title">Suggestions rapides</div>
+  <div class="suggestions" id="suggestions"></div>
+
+  <div id="mainContent">
+    <div class="empty-state">
+      <div class="empty-title">Qu'est-ce que tu veux comprendre ?</div>
+      <div class="empty-sub">Entre un concept ci-dessus pour commencer</div>
+    </div>
+  </div>
+
+  <div class="history-section" id="historySection" style="display:none;">
+    <div class="history-title">Concepts explorés récemment</div>
+    <div class="history-items" id="historyItems"></div>
+  </div>
+
+</div>
+<script>
+var currentDomain = 'all';
+var searchHistory = [];
+
+var DOMAIN_COLORS = {
+  politique:'#c0392b', droit:'#1a4a7a', histoire:'#c9882a',
+  culture:'#1e6641', economie:'#5b2d8e', philosophie:'#2c7873',
+  sciences:'#c06030'
+};
+
+var SUGGESTIONS = {
+  all:['Habeas corpus','Keynésianisme','Populisme','Sophisme','Oligarchie','Renaissance','Laïcité','Due process','Inflation','Allégorie de la caverne','Mercantilisme','Paradoxe de Zénon'],
+  politique:['Populisme','Oligarchie','Laïcité','Veto','Suffrage universel','Démocratie représentative','Lobbyisme','Démagogie'],
+  droit:['Habeas corpus','Due process','Présomption d\'innocence','Jurisprudence','In dubio pro reo','Inculpé','Droit naturel','Prérogative'],
+  histoire:['Renaissance','Guerre froide','Colonialisme','Absolutisme','Révolution industrielle','Lumières','Géopolitique','Réforme protestante'],
+  culture:['Allégorie','Baroque','Avant-garde','Syncrétisme','Iconoclasme','Postmodernisme','Kitsch','Dialecte'],
+  economie:['Keynésianisme','Inflation','Stagflation','Mercantilisme','Aléa moral','Courbe de Laffer','Récession','Monopsone'],
+  philosophie:['Allégorie de la caverne','Paradoxe de Zénon','Utilitarisme','Déterminisme','Scepticisme','Dialectique','Nihilisme','Épistémologie']
+};
+
+function setDomain(btn, domain) {
+  currentDomain = domain;
+  var pills = document.querySelectorAll('.domain-pill');
+  for (var i = 0; i < pills.length; i++) pills[i].classList.remove('on');
+  btn.classList.add('on');
+  renderSuggestions();
+}
+
+function renderSuggestions() {
+  var list = SUGGESTIONS[currentDomain] || SUGGESTIONS.all;
+  var html = '';
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    var safe = s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    html += '<button class="sugg-btn" onclick="quickSearch(\'' + safe + '\')">' + esc(s) + '</button>';
+  }
+  document.getElementById('suggestions').innerHTML = html;
+}
+
+function quickSearch(term) {
+  document.getElementById('searchInput').value = term;
+  decode();
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function decode() {
+  var raw = document.getElementById('searchInput').value.trim();
+  if (!raw) return;
+
+  var btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+  btn.textContent = '…';
+
+  document.getElementById('mainContent').innerHTML =
+    '<div class="loading-wrap">' +
+    '<div class="loading-spinner"></div>' +
+    '<div class="loading-text">Décodage en cours…</div>' +
+    '<div class="loading-sub">Contexte · Explication · Exemple</div>' +
+    '</div>';
+
+  var domainHint = currentDomain !== 'all' ? 'Domaine principal : ' + currentDomain + '.' : '';
+
+  var prompt = 'Tu es DECODE, un traducteur expert de concepts complexes en langage accessible.\n' +
+    'Concept à expliquer : "' + raw + '". ' + domainHint + '\n\n' +
+    'Réponds UNIQUEMENT en JSON valide (sans markdown, sans backticks), structure exacte :\n' +
+    '{\n' +
+    '  "terme": "terme exact ou corrigé",\n' +
+    '  "domaine": "un mot parmi : politique, droit, histoire, culture, economie, philosophie, sciences",\n' +
+    '  "prononciation": "phonétique simple ou chaîne vide",\n' +
+    '  "origine": "langue et époque ou chaîne vide",\n' +
+    '  "definition_simple": "max 25 mots, sans jargon",\n' +
+    '  "explication": "3-4 phrases claires, du simple au précis",\n' +
+    '  "contexte_historique": { "date_cle": "date ou période", "texte": "2-3 phrases" },\n' +
+    '  "points_cles": ["point 1","point 2","point 3"],\n' +
+    '  "analogie": "comparaison concrète du quotidien",\n' +
+    '  "exemple_concret": { "situation": "mise en situation 2-3 phrases", "explication": "lien avec le concept" },\n' +
+    '  "citation": { "texte": "citation réelle ou chaîne vide", "auteur": "auteur ou chaîne vide" },\n' +
+    '  "a_savoir": "fait surprenant en une phrase"\n' +
+    '}';
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    var rawText = '';
+    if (data.content && Array.isArray(data.content)) {
+      for (var i = 0; i < data.content.length; i++) {
+        rawText += (data.content[i].text || '');
+      }
+    }
+    var clean = rawText.replace(/```json/g,'').replace(/```/g,'').trim();
+    var result = JSON.parse(clean);
+    renderResult(result);
+    addToHistory(result);
+  })
+  .catch(function(err) {
+    document.getElementById('mainContent').innerHTML =
+      '<div class="error-block">Une erreur s\'est produite. Vérifie ta connexion et réessaie.' +
+      '<code>' + esc(err.message || 'Erreur inconnue') + '</code></div>';
+  })
+  .finally(function() {
+    btn.disabled = false;
+    btn.textContent = 'DÉCODER';
+  });
+}
+
+function renderResult(r) {
+  var domColor = DOMAIN_COLORS[r.domaine] || '#1a1612';
+  var domLabel = r.domaine ? (r.domaine.charAt(0).toUpperCase() + r.domaine.slice(1)) : 'Général';
+  var h = '<div class="result-card">';
+
+  // HEAD
+  h += '<div class="rc-head">';
+  h += '<div class="rc-domain-tag" style="background:' + domColor + '">' + esc(domLabel) + '</div>';
+  h += '<div class="rc-term">' + esc(r.terme || '') + '</div>';
+  if (r.prononciation) h += '<div class="rc-pronunciation">[ ' + esc(r.prononciation) + ' ]</div>';
+  if (r.origine) h += '<div class="rc-origin">Origine : ' + esc(r.origine) + '</div>';
+  h += '</div>';
+
+  // EN CLAIR
+  if (r.definition_simple) {
+    h += '<div class="rc-section"><div class="section-label"><span>💡</span>En clair</div>';
+    h += '<div class="simple-def">' + esc(r.definition_simple) + '</div></div>';
+  }
+
+  // EXPLICATION
+  if (r.explication) {
+    var paras = r.explication.split(/\n+/).filter(function(p){ return p.trim(); });
+    h += '<div class="rc-section"><div class="section-label"><span>📖</span>L\'explication complète</div>';
+    h += '<div class="explanation">';
+    for (var i = 0; i < paras.length; i++) h += '<p>' + esc(paras[i]) + '</p>';
+    h += '</div></div>';
+  }
+
+  // ANALOGIE
+  if (r.analogie) {
+    h += '<div class="rc-section"><div class="section-label"><span>🔄</span>L\'analogie du quotidien</div>';
+    h += '<div class="analogy-block"><div class="analogy-intro">Pour mieux visualiser</div>';
+    h += '<div class="analogy-text">' + esc(r.analogie) + '</div></div></div>';
+  }
+
+  // CONTEXTE HISTORIQUE
+  if (r.contexte_historique && r.contexte_historique.texte) {
+    h += '<div class="rc-section"><div class="section-label"><span>🏛️</span>Contexte historique</div>';
+    h += '<div class="history-block">';
+    if (r.contexte_historique.date_cle) h += '<div class="history-date">' + esc(r.contexte_historique.date_cle) + '</div>';
+    h += '<div class="history-text">' + esc(r.contexte_historique.texte) + '</div>';
+    h += '</div></div>';
+  }
+
+  // POINTS CLÉS
+  if (r.points_cles && r.points_cles.length) {
+    h += '<div class="rc-section"><div class="section-label"><span>🎯</span>Ce qu\'il faut retenir</div>';
+    h += '<div class="key-points">';
+    for (var j = 0; j < r.points_cles.length; j++) {
+      h += '<div class="key-point"><div class="kp-num">0' + (j+1) + '</div>';
+      h += '<div class="kp-text">' + esc(r.points_cles[j]) + '</div></div>';
+    }
+    h += '</div></div>';
+  }
+
+  // EXEMPLE
+  if (r.exemple_concret && r.exemple_concret.situation) {
+    h += '<div class="rc-section"><div class="section-label"><span>💼</span>Exemple concret</div>';
+    h += '<div class="example-block"><div class="example-label">Mise en situation</div>';
+    h += '<div class="example-text">' + esc(r.exemple_concret.situation) + '</div>';
+    if (r.exemple_concret.explication) {
+      h += '<div class="example-breakdown">→ ' + esc(r.exemple_concret.explication) + '</div>';
+    }
+    h += '</div></div>';
+  }
+
+  // CITATION
+  if (r.citation && r.citation.texte && r.citation.auteur) {
+    h += '<div class="rc-section"><div class="section-label"><span>💬</span>Ils en ont parlé</div>';
+    h += '<div class="quote-block">';
+    h += '<div class="quote-text">« ' + esc(r.citation.texte) + ' »</div>';
+    h += '<div class="quote-author">— ' + esc(r.citation.auteur) + '</div>';
+    h += '</div></div>';
+  }
+
+  // À SAVOIR
+  if (r.a_savoir) {
+    h += '<div class="rc-section" style="background:var(--bg2);">';
+    h += '<div class="section-label"><span>✨</span>Le savais-tu ?</div>';
+    h += '<div class="asavoir-text">' + esc(r.a_savoir) + '</div></div>';
+  }
+
+  h += '</div>';
+  document.getElementById('mainContent').innerHTML = h;
+}
+
+function addToHistory(result) {
+  if (!result || !result.terme) return;
+  var terme = result.terme;
+  for (var i = 0; i < searchHistory.length; i++) {
+    if (searchHistory[i].terme.toLowerCase() === terme.toLowerCase()) return;
+  }
+  searchHistory.unshift({ terme: terme, domaine: result.domaine || '' });
+  if (searchHistory.length > 10) searchHistory.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  if (!searchHistory.length) {
+    document.getElementById('historySection').style.display = 'none';
+    return;
+  }
+  document.getElementById('historySection').style.display = 'block';
+  var html = '';
+  for (var i = 0; i < searchHistory.length; i++) {
+    var h = searchHistory[i];
+    var color = DOMAIN_COLORS[h.domaine] || '#1a1612';
+    var safe = h.terme.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    html += '<div class="history-chip" onclick="quickSearch(\'' + safe + '\')">' +
+      '<div class="history-dot" style="background:' + color + '"></div>' +
+      esc(h.terme) + '</div>';
+  }
+  document.getElementById('historyItems').innerHTML = html;
+}
+
+renderSuggestions();
+</script>
+</body>
+</html>
